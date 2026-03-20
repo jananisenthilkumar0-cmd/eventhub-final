@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed! — EventHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 text-center">
+
+      <!-- Success animation -->
+      <div class="mb-4 fade-up">
+        <div style="width:90px;height:90px;background:linear-gradient(135deg,var(--teal),var(--green));border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275);">
+          <i class="bi bi-check-lg" style="color:#fff;font-size:2.4rem;"></i>
+        </div>
+        <h2 style="font-family:var(--font-head);font-weight:800;color:var(--green);font-size:2rem;margin-bottom:.4rem;">Booking Confirmed!</h2>
+        <p style="color:var(--text-2);">Your booking has been successfully placed.</p>
+      </div>
+
+      <!-- Ticket card -->
+      <div class="card fade-up fade-up-1 text-start mb-4" style="overflow:hidden;">
+        <div class="confirmation-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div style="font-size:.72rem;color:rgba(255,255,255,.55);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.2rem;">Booking Reference</div>
+              <div style="font-family:'Courier New',monospace;font-size:1.3rem;font-weight:800;color:#fff;letter-spacing:.05em;">{{ booking.booking_ref }}</div>
+            </div>
+            <i class="bi bi-ticket-perforated" style="font-size:2.5rem;color:rgba(255,255,255,.3);"></i>
+          </div>
+        </div>
+
+        <div style="padding:1.8rem;">
+          <h5 style="font-family:var(--font-head);font-weight:700;color:var(--text);margin-bottom:1.2rem;">{{ booking.event.title }}</h5>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <div style="font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Date &amp; Time</div>
+              <div style="font-weight:600;color:var(--text);">{{ booking.event.date|date:"d M Y" }}</div>
+              <div style="font-size:.8rem;color:var(--text-2);">{{ booking.event.time|time:"g:i A" }}</div>
+            </div>
+            <div class="col-6">
+              <div style="font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Location</div>
+              <div style="font-weight:600;color:var(--text);">{{ booking.event.location }}</div>
+            </div>
+            <div class="col-6">
+              <div style="font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Tickets</div>
+              <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--violet-2);">{{ booking.tickets }}</div>
+            </div>
+            <div class="col-6">
+              <div style="font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Total Paid</div>
+              <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--teal);">
+                {% if booking.total_price == 0 %}FREE{% else %}₹{{ booking.total_price }}{% endif %}
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Booked On</div>
+              <div style="font-size:.88rem;color:var(--text-2);">{{ booking.booked_at|date:"d M Y, g:i A" }}</div>
+            </div>
+            <div class="col-6">
+              <div style="font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Status</div>
+              <span class="badge bg-success" style="font-size:.78rem;">{{ booking.status|title }}</span>
+            </div>
+          </div>
+
+          {% if booking.notes %}
+          <div style="margin-top:1rem;padding:1rem;background:var(--card-2);border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <div style="font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">Your Notes</div>
+            <div style="font-size:.85rem;color:var(--text-2);">{{ booking.notes }}</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div style="padding:.85rem 1.8rem;background:var(--card-2);border-top:1px dashed var(--border-2);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:.75rem;color:var(--text-3);"><i class="bi bi-person me-1"></i>{{ booking.user.get_full_name|default:booking.user.username }}</span>
+          <span style="font-size:.75rem;color:var(--text-3);"><i class="bi bi-envelope me-1"></i>{{ booking.user.email }}</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex justify-content-center gap-3 flex-wrap fade-up fade-up-2">
+        <a href="{% url 'user_dashboard' %}" class="btn btn-grad btn-lg px-4">
+          <i class="bi bi-ticket me-2"></i>My Bookings
+        </a>
+        <a href="{% url 'event_list' %}" class="btn btn-ghost btn-lg px-4">
+          <i class="bi bi-grid me-2"></i>Browse More
+        </a>
+      </div>
+
+      <p style="font-size:.78rem;color:var(--text-3);margin-top:1.5rem;">
+        <i class="bi bi-info-circle me-1"></i>You can cancel anytime before the event from your bookings dashboard.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

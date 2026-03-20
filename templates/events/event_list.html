@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Browse Events — EventHub{% endblock %}
+
+{% block content %}
+
+<!-- Page Hero -->
+<div class="page-hero">
+  <div class="container page-hero-content">
+    <div class="section-eyebrow fade-up"><i class="bi bi-grid me-1"></i>Discover</div>
+    <h1 class="section-title fade-up fade-up-1">Browse All Events</h1>
+    <p class="section-sub mt-2 fade-up fade-up-2">Find something extraordinary happening near you.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Search & Filter Card -->
+  <div class="card mb-4 fade-up" style="padding:1.6rem;">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label"><i class="bi bi-search me-1"></i>Search</label>
+        {{ form.q }}
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label"><i class="bi bi-tag me-1"></i>Category</label>
+        {{ form.category }}
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label"><i class="bi bi-calendar me-1"></i>From</label>
+        {{ form.date_from }}
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label"><i class="bi bi-calendar me-1"></i>To</label>
+        {{ form.date_to }}
+      </div>
+      <div class="col-6 col-md-1 d-flex align-items-end pb-1">
+        <div class="form-check">
+          {{ form.free_only }}
+          <label class="form-check-label" for="{{ form.free_only.id_for_label }}" style="font-size:.8rem; color:var(--text-2);">Free</label>
+        </div>
+      </div>
+      <div class="col-12 col-md-1 d-flex gap-2">
+        <button type="submit" class="btn btn-grad w-100"><i class="bi bi-search"></i></button>
+        <a href="{% url 'event_list' %}" class="btn btn-outline-secondary w-100"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results bar -->
+  <div class="d-flex align-items-center justify-content-between mb-4 fade-up">
+    <p style="color:var(--text-2); font-size:.88rem; margin:0;">
+      Showing <strong style="color:var(--text);">{{ events.paginator.count }}</strong> event{{ events.paginator.count|pluralize }}
+    </p>
+    {% if user.is_authenticated %}{% if user.is_organizer or user.is_admin_user %}
+    <a href="{% url 'event_create' %}" class="btn btn-grad btn-sm px-3">
+      <i class="bi bi-plus-lg me-1"></i>New Event
+    </a>
+    {% endif %}{% endif %}
+  </div>
+
+  <!-- Grid -->
+  {% if events %}
+  <div class="row g-4">
+    {% for event in events %}
+    <div class="col-sm-6 col-lg-4 fade-up" style="animation-delay:{{ forloop.counter0 }}00ms;">
+      <div class="card event-card h-100 position-relative">
+        <div class="position-relative overflow-hidden">
+          {% if event.image %}
+            <img src="{{ event.image.url }}" class="event-img" alt="{{ event.title }}">
+          {% else %}
+            <div class="event-img-placeholder"><i class="bi bi-calendar-star fs-1"></i></div>
+          {% endif %}
+          {% if event.category %}<span class="card-cat-badge"><i class="bi {{ event.category.icon }} me-1"></i>{{ event.category.name }}</span>{% endif %}
+          {% if event.available_tickets == 0 %}<div class="sold-out-ribbon">SOLD OUT</div>{% endif %}
+          {% if not event.is_upcoming %}
+          <div style="position:absolute;top:12px;right:12px;background:rgba(8,10,18,.75);backdrop-filter:blur(8px);color:var(--text-3);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.28rem .7rem;border-radius:20px;border:1px solid var(--border-2);">Past</div>
+          {% endif %}
+        </div>
+
+        <div class="card-body d-flex flex-column">
+          <div class="event-meta-row">
+            <span><i class="bi bi-calendar3"></i> {{ event.date|date:"d M Y" }}</span>
+            <span><i class="bi bi-clock"></i> {{ event.time|time:"g:i A" }}</span>
+          </div>
+          <div class="mb-2"><i class="bi bi-geo-alt me-1" style="color:var(--violet);font-size:.8rem;"></i><small style="color:var(--text-3);">{{ event.location|truncatechars:32 }}</small></div>
+
+          <h5 class="card-title">{{ event.title }}</h5>
+          <p class="card-text flex-grow-1">{{ event.description|truncatewords:14 }}</p>
+
+          <div class="d-flex align-items-center mb-2">
+            {% if event.available_tickets > 0 %}
+              <span class="avail-badge {% if event.available_tickets < 10 %}low{% else %}ok{% endif %}">
+                <i class="bi bi-ticket"></i> {{ event.available_tickets }} left
+              </span>
+            {% else %}
+              <span class="avail-badge sold"><i class="bi bi-x-circle"></i> Sold Out</span>
+            {% endif %}
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-auto pt-3" style="border-top:1px solid var(--border);">
+            <span class="card-price {% if event.is_free %}free{% endif %}">
+              {% if event.is_free %}Free{% else %}₹{{ event.price }}{% endif %}
+            </span>
+            <a href="{% url 'event_detail' event.slug %}" class="btn btn-grad btn-sm px-3">
+              Details <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if events.has_other_pages %}
+  <nav class="mt-5 d-flex justify-content-center">
+    <ul class="pagination">
+      {% if events.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ events.previous_page_number }}&{{ request.GET.urlencode }}"><i class="bi bi-chevron-left"></i></a></li>
+      {% endif %}
+      {% for num in events.paginator.page_range %}
+        {% if events.number == num %}
+          <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > events.number|add:'-3' and num < events.number|add:'3' %}
+          <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if events.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ events.next_page_number }}"><i class="bi bi-chevron-right"></i></a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state fade-up">
+    <span class="empty-icon"><i class="bi bi-calendar-x"></i></span>
+    <h5>No events found</h5>
+    <p>Try adjusting your filters or search terms.</p>
+    <a href="{% url 'event_list' %}" class="btn btn-ghost mt-3">Clear Filters</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

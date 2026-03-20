@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — EventHub{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container page-hero-content">
+    <div class="section-eyebrow fade-up"><i class="bi bi-person-circle me-1"></i>Account</div>
+    <h1 class="section-title fade-up fade-up-1">My Profile</h1>
+    <p class="section-sub mt-2 fade-up fade-up-2">Manage your personal information and preferences.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+
+      <!-- Avatar preview -->
+      <div class="d-flex align-items-center gap-4 mb-4 fade-up">
+        {% if user.avatar %}
+          <img src="{{ user.avatar.url }}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--border-2);">
+        {% else %}
+          <div style="width:80px;height:80px;background:var(--grad-main);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:2rem;font-weight:800;color:#fff;">
+            {{ user.username|first|upper }}
+          </div>
+        {% endif %}
+        <div>
+          <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:700;color:var(--text);">
+            {{ user.get_full_name|default:user.username }}
+          </div>
+          <div style="font-size:.82rem;color:var(--text-3);">@{{ user.username }}</div>
+          <span class="badge bg-{% if user.role == 'admin' %}danger{% elif user.role == 'organizer' %}warning{% else %}secondary{% endif %} mt-1">
+            {{ user.role|title }}
+          </span>
+        </div>
+      </div>
+
+      <div class="card fade-up fade-up-1" style="padding:2rem;">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label"><i class="bi bi-person me-1"></i>First Name</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="bi bi-person me-1"></i>Last Name</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="bi bi-envelope me-1"></i>Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="bi bi-phone me-1"></i>Phone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-12">
+              <label class="form-label"><i class="bi bi-card-text me-1"></i>Bio</label>
+              {{ form.bio }}
+            </div>
+            <div class="col-12">
+              <label class="form-label"><i class="bi bi-camera me-1"></i>Profile Picture</label>
+              {% if user.avatar %}
+                <div class="mb-2">
+                  <img src="{{ user.avatar.url }}" style="height:60px;border-radius:10px;border:1px solid var(--border);">
+                  <span style="font-size:.75rem;color:var(--text-3);margin-left:.5rem;">Upload new to replace</span>
+                </div>
+              {% endif %}
+              {{ form.avatar }}
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-3">
+            <button type="submit" class="btn btn-grad px-5">
+              <i class="bi bi-check-lg me-2"></i>Save Changes
+            </button>
+            <a href="{% url 'user_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

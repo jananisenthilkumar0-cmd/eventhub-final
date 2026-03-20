@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — EventHub{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container page-hero-content">
+    <div class="section-eyebrow fade-up"><i class="bi bi-speedometer2 me-1"></i>Administration</div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1 class="section-title fade-up fade-up-1">Admin Dashboard</h1>
+        <p class="section-sub mt-1 fade-up fade-up-2">Full system overview and control.</p>
+      </div>
+      <a href="{% url 'event_create' %}" class="btn btn-grad fade-up fade-up-1">
+        <i class="bi bi-plus-lg me-2"></i>New Event
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid px-4 py-5">
+
+  <!-- Metric cards -->
+  <div class="row g-3 mb-5 fade-up">
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <div class="metric-icon violet"><i class="bi bi-people"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ total_users }}</div>
+          <div class="metric-label">Total Users</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <div class="metric-icon teal"><i class="bi bi-calendar3"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ total_events }}</div>
+          <div class="metric-label">Total Events</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <div class="metric-icon amber"><i class="bi bi-ticket"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ total_bookings }}</div>
+          <div class="metric-label">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <div class="metric-icon green"><i class="bi bi-currency-rupee"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">₹{{ total_revenue|floatformat:0 }}</div>
+          <div class="metric-label">Total Revenue</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+
+    <!-- Recent Users -->
+    <div class="col-lg-6 fade-up fade-up-1">
+      <div class="card" style="overflow:hidden;">
+        <div style="padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <h6 style="font-family:var(--font-head);font-weight:700;color:var(--text);margin:0;"><i class="bi bi-people me-2" style="color:var(--violet);"></i>Recent Users</h6>
+          <a href="{% url 'manage_users' %}" class="btn btn-ghost btn-sm">Manage All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>User</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody>
+              {% for u in recent_users %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    {% if u.avatar %}
+                      <img src="{{ u.avatar.url }}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">
+                    {% else %}
+                      <div style="width:32px;height:32px;background:var(--grad-main);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:.75rem;font-weight:800;color:#fff;flex-shrink:0;">{{ u.username|first|upper }}</div>
+                    {% endif %}
+                    <div>
+                      <div style="font-weight:600;color:var(--text);font-size:.88rem;">{{ u.get_full_name|default:u.username }}</div>
+                      <div style="font-size:.72rem;color:var(--text-3);">{{ u.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-{% if u.role == 'admin' %}danger{% elif u.role == 'organizer' %}warning{% else %}secondary{% endif %}">{{ u.role }}</span>
+                </td>
+                <td style="font-size:.8rem;color:var(--text-3);">{{ u.date_joined|date:"d M Y" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="col-lg-6 fade-up fade-up-2">
+      <div class="card" style="overflow:hidden;">
+        <div style="padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);">
+          <h6 style="font-family:var(--font-head);font-weight:700;color:var(--text);margin:0;"><i class="bi bi-ticket me-2" style="color:var(--teal);"></i>Recent Bookings</h6>
+        </div>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Ref</th><th>User</th><th>Event</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for b in recent_bookings %}
+              <tr>
+                <td><span class="booking-ref-pill" style="font-size:.65rem;padding:.18rem .5rem;">{{ b.booking_ref }}</span></td>
+                <td style="font-size:.82rem;color:var(--text-2);">{{ b.user.username }}</td>
+                <td style="font-size:.8rem;color:var(--text-3);">{{ b.event.title|truncatechars:20 }}</td>
+                <td>
+                  <span class="badge bg-{% if b.status == 'confirmed' %}success{% elif b.status == 'cancelled' %}danger{% else %}warning{% endif %}">{{ b.status }}</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Events -->
+  <div class="card fade-up fade-up-3" style="overflow:hidden;">
+    <div style="padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <h6 style="font-family:var(--font-head);font-weight:700;color:var(--text);margin:0;"><i class="bi bi-calendar3 me-2" style="color:var(--amber);"></i>Recent Events</h6>
+      <a href="{% url 'event_list' %}" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr><th>Event</th><th>Organizer</th><th>Date</th><th>Price</th><th>Bookings</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for ev in recent_events %}
+          <tr>
+            <td style="font-weight:600;color:var(--text);">{{ ev.title|truncatechars:30 }}</td>
+            <td style="font-size:.82rem;color:var(--text-3);">{{ ev.organizer.username }}</td>
+            <td style="font-size:.8rem;">{{ ev.date|date:"d M Y" }}</td>
+            <td>{% if ev.is_free %}<span class="badge bg-success">Free</span>{% else %}<span style="color:var(--teal);font-weight:700;">₹{{ ev.price }}</span>{% endif %}</td>
+            <td style="color:var(--text-2);">{{ ev.booked_count }}</td>
+            <td>
+              <span class="badge bg-{% if ev.status == 'published' %}success{% elif ev.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                {{ ev.get_status_display }}
+              </span>
+            </td>
+            <td>
+              <a href="{% url 'event_edit' ev.slug %}" class="btn btn-sm btn-ghost" style="width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;">
+                <i class="bi bi-pencil" style="font-size:.75rem;"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

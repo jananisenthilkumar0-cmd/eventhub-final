@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Bookings for {{ event.title }} — EventHub{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container page-hero-content">
+    <a href="{% url 'event_detail' event.slug %}" class="back-link fade-up">
+      <i class="bi bi-arrow-left"></i> Back to Event
+    </a>
+    <div class="section-eyebrow fade-up fade-up-1"><i class="bi bi-people me-1"></i>Attendees</div>
+    <h1 class="section-title fade-up fade-up-2">Event Bookings</h1>
+    <p class="section-sub mt-1 fade-up fade-up-2" style="color:var(--violet-2);">{{ event.title }}</p>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Summary metrics -->
+  <div class="row g-3 mb-5 fade-up">
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon violet"><i class="bi bi-ticket"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ bookings.count }}</div>
+          <div class="metric-label">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon teal"><i class="bi bi-check-circle"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ bookings|length }}</div>
+          <div class="metric-label">Confirmed</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon blue"><i class="bi bi-people"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ event.booked_count }}</div>
+          <div class="metric-label">Tickets Sold</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon amber"><i class="bi bi-ticket-perforated"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ event.available_tickets }}</div>
+          <div class="metric-label">Remaining</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if bookings %}
+  <div class="card fade-up fade-up-1" style="overflow:hidden;">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>Attendee</th>
+            <th>Email</th>
+            <th>Tickets</th>
+            <th>Total</th>
+            <th>Booked On</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><span class="booking-ref-pill">{{ b.booking_ref }}</span></td>
+            <td>
+              <div style="font-weight:600;color:var(--text);">{{ b.user.get_full_name|default:b.user.username }}</div>
+              {% if b.user.phone %}<div style="font-size:.75rem;color:var(--text-3);">{{ b.user.phone }}</div>{% endif %}
+            </td>
+            <td style="font-size:.82rem;">{{ b.user.email }}</td>
+            <td>
+              <span style="background:rgba(124,106,248,.15);color:var(--violet-2);border-radius:6px;padding:.2rem .65rem;font-weight:700;font-size:.82rem;">{{ b.tickets }}</span>
+            </td>
+            <td style="font-weight:600;color:var(--teal);">{% if b.total_price == 0 %}Free{% else %}₹{{ b.total_price }}{% endif %}</td>
+            <td style="font-size:.8rem;color:var(--text-3);">{{ b.booked_at|date:"d M Y" }}<br>{{ b.booked_at|time:"g:i A" }}</td>
+            <td>
+              <span class="badge bg-{% if b.status == 'confirmed' %}success{% elif b.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                {{ b.status|title }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-state fade-up">
+    <span class="empty-icon"><i class="bi bi-ticket-perforated"></i></span>
+    <h5>No bookings yet</h5>
+    <p>Share your event to start getting attendees.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

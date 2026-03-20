@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Event — EventHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="d-flex align-items-center mb-4 fade-up">
+        <a href="{% if event %}{% url 'event_detail' event.slug %}{% else %}{% url 'my_events' %}{% endif %}"
+           class="btn btn-outline-secondary me-3" style="width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+          <h2 style="font-family:var(--font-head);font-weight:800;color:var(--text);margin:0;">{{ action }} Event</h2>
+          <p style="color:var(--text-3);font-size:.83rem;margin:0;">Fill in the details below</p>
+        </div>
+      </div>
+
+      <div class="card fade-up fade-up-1" style="padding:2rem;">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <!-- Basic Info -->
+          <div class="mb-4">
+            <p style="font-family:var(--font-head);font-weight:700;color:var(--violet-2);font-size:.88rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;">
+              <i class="bi bi-info-circle me-2"></i>Basic Information
+            </p>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Event Title *</label>
+                {{ form.title }}
+                {% if form.title.errors %}<div style="color:var(--rose);font-size:.78rem;margin-top:.3rem;">{{ form.title.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Category</label>{{ form.category }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Status</label>{{ form.status }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description *</label>
+                {{ form.description }}
+                {% if form.description.errors %}<div style="color:var(--rose);font-size:.78rem;margin-top:.3rem;">{{ form.description.errors }}</div>{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);margin:1.5rem 0;"></div>
+
+          <!-- Date / Location -->
+          <div class="mb-4">
+            <p style="font-family:var(--font-head);font-weight:700;color:var(--teal);font-size:.88rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;">
+              <i class="bi bi-geo-alt me-2"></i>Date, Time &amp; Location
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Date *</label>{{ form.date }}</div>
+              <div class="col-md-6"><label class="form-label">Time *</label>{{ form.time }}</div>
+              <div class="col-12"><label class="form-label">Location / Venue *</label>{{ form.location }}</div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);margin:1.5rem 0;"></div>
+
+          <!-- Tickets & Pricing -->
+          <div class="mb-4">
+            <p style="font-family:var(--font-head);font-weight:700;color:var(--amber);font-size:.88rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;">
+              <i class="bi bi-ticket me-2"></i>Tickets &amp; Pricing
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Price (₹)</label>
+                {{ form.price }}
+                <div class="form-text">Enter 0 for a free event.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Total Capacity</label>
+                {{ form.capacity }}
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);margin:1.5rem 0;"></div>
+
+          <!-- Image -->
+          <div class="mb-4">
+            <p style="font-family:var(--font-head);font-weight:700;color:var(--text-2);font-size:.88rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;">
+              <i class="bi bi-image me-2"></i>Event Image
+            </p>
+            {% if event and event.image %}
+            <div class="mb-3">
+              <img src="{{ event.image.url }}" class="rounded" style="max-height:130px;border:1px solid var(--border);">
+              <p style="font-size:.75rem;color:var(--text-3);margin-top:.4rem;">Upload a new image to replace</p>
+            </div>
+            {% endif %}
+            {{ form.image }}
+            <div class="form-text">Recommended: 1200×600px JPG/PNG. Max 5MB.</div>
+          </div>
+
+          <!-- Submit -->
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-grad btn-lg px-5">
+              <i class="bi bi-check-lg me-2"></i>{{ action }} Event
+            </button>
+            <a href="{% url 'my_events' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

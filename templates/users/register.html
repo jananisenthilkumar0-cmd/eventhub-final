@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — EventHub{% endblock %}
+
+{% block content %}
+<div class="auth-page" style="padding: 2rem 1rem;">
+  <div class="auth-card fade-up" style="max-width:580px;">
+
+    <span class="auth-logo-text"><i class="bi bi-hexagon-fill me-2" style="-webkit-text-fill-color:var(--violet);"></i>EventHub</span>
+    <p class="auth-logo-sub">Join thousands of event lovers</p>
+
+    <h1 class="auth-heading">Create your account</h1>
+    <p class="auth-sub">It's free and takes less than 2 minutes</p>
+
+    <!-- Perks -->
+    <div class="d-flex justify-content-center gap-3 flex-wrap mb-4" style="font-size:.78rem; color:var(--text-3);">
+      <span><i class="bi bi-check-circle-fill me-1" style="color:var(--teal);"></i>Free forever</span>
+      <span><i class="bi bi-check-circle-fill me-1" style="color:var(--teal);"></i>Instant booking</span>
+      <span><i class="bi bi-check-circle-fill me-1" style="color:var(--teal);"></i>Zero spam</span>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Role selection -->
+      <div class="mb-4">
+        <label class="form-label">I want to join as:</label>
+        <div class="d-flex gap-3">
+          {% for radio in form.role %}
+          <div class="role-card flex-fill text-center" id="role-card-{{ radio.choice_value }}">
+            {{ radio.tag }}
+            <label for="{{ radio.id_for_label }}" style="cursor:pointer; display:block;">
+              {% if radio.choice_value == 'user' %}
+                <i class="bi bi-person-check d-block mb-1" style="font-size:1.6rem; color:var(--violet-2);"></i>
+                <span style="font-family:var(--font-head); font-weight:700; font-size:.9rem;">Attendee</span>
+                <div style="font-size:.75rem; color:var(--text-3); margin-top:.2rem;">Browse &amp; book events</div>
+              {% else %}
+                <i class="bi bi-calendar-plus d-block mb-1" style="font-size:1.6rem; color:var(--teal);"></i>
+                <span style="font-family:var(--font-head); font-weight:700; font-size:.9rem;">Organizer</span>
+                <div style="font-size:.75rem; color:var(--text-3); margin-top:.2rem;">Create &amp; manage events</div>
+              {% endif %}
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Name row -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div style="color:var(--rose);font-size:.78rem;">{% for e in form.first_name.errors %}{{ e }}{% endfor %}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+
+      <!-- Username & Email -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-at me-1"></i>Username *</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div style="color:var(--rose);font-size:.78rem;">{% for e in form.username.errors %}⚠ {{ e }}<br>{% endfor %}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-envelope me-1"></i>Email *</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div style="color:var(--rose);font-size:.78rem;">{% for e in form.email.errors %}⚠ {{ e }}<br>{% endfor %}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Phone -->
+      <div class="mb-3">
+        <label class="form-label"><i class="bi bi-phone me-1"></i>Phone</label>
+        {{ form.phone }}
+      </div>
+
+      <!-- Passwords -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-lock me-1"></i>Password *</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div style="color:var(--rose);font-size:.78rem;">{% for e in form.password1.errors %}⚠ {{ e }}<br>{% endfor %}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label"><i class="bi bi-lock-fill me-1"></i>Confirm Password *</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div style="color:var(--rose);font-size:.78rem;">{% for e in form.password2.errors %}⚠ {{ e }}<br>{% endfor %}</div>{% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="auth-submit">
+        <i class="bi bi-person-plus me-2"></i>Create Account
+      </button>
+    </form>
+
+    <div class="auth-divider">already a member?</div>
+    <div class="auth-switch">
+      <a href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Sign in instead</a>
+    </div>
+
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.role-card input[type=radio]').forEach(radio => {
+  radio.style.display = 'none';
+  const card = radio.closest('.role-card');
+  if (radio.checked) card.classList.add(radio.value === 'user' ? 'selected-user' : 'selected-organizer');
+  radio.addEventListener('change', () => {
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected-user','selected-organizer'));
+    card.classList.add(radio.value === 'user' ? 'selected-user' : 'selected-organizer');
+  });
+});
+</script>
+{% endblock %}
+{% endblock %}

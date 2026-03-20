@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Organizer Dashboard — EventHub{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container page-hero-content">
+    <div class="section-eyebrow fade-up"><i class="bi bi-bar-chart me-1"></i>Organizer</div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1 class="section-title fade-up fade-up-1">Organizer Dashboard</h1>
+        <p class="section-sub mt-1 fade-up fade-up-2">Manage your events and track bookings.</p>
+      </div>
+      <a href="{% url 'event_create' %}" class="btn btn-grad fade-up fade-up-1">
+        <i class="bi bi-plus-lg me-2"></i>New Event
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Stats -->
+  <div class="row g-3 mb-5 fade-up">
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon teal"><i class="bi bi-calendar3"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ total_events }}</div>
+          <div class="metric-label">My Events</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon violet"><i class="bi bi-ticket"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ total_bookings }}</div>
+          <div class="metric-label">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon amber"><i class="bi bi-currency-rupee"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">₹{{ total_revenue|floatformat:0 }}</div>
+          <div class="metric-label">Revenue</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="metric-card">
+        <div class="metric-icon green"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="metric-info">
+          <div class="metric-value">{{ recent_bookings|length }}</div>
+          <div class="metric-label">Recent Bookings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- My Events table -->
+    <div class="col-lg-7 fade-up fade-up-1">
+      <div class="card" style="overflow:hidden;">
+        <div style="padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <h6 style="font-family:var(--font-head);font-weight:700;color:var(--text);margin:0;">My Recent Events</h6>
+          <a href="{% url 'my_events' %}" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+
+        {% if my_events %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Event</th><th>Date</th><th>Booked</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for ev in my_events %}
+              <tr>
+                <td>
+                  <div style="font-weight:600;color:var(--text);font-size:.88rem;">{{ ev.title|truncatechars:28 }}</div>
+                  <span class="badge bg-{% if ev.status == 'published' %}success{% else %}secondary{% endif %}" style="font-size:.65rem;">{{ ev.get_status_display }}</span>
+                </td>
+                <td style="font-size:.8rem;color:var(--text-3);">{{ ev.date|date:"d M Y" }}</td>
+                <td>
+                  <span style="background:rgba(124,106,248,.12);color:var(--violet-2);border-radius:6px;padding:.2rem .6rem;font-size:.78rem;font-weight:700;">{{ ev.booked_count }}/{{ ev.capacity }}</span>
+                </td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="{% url 'event_edit' ev.slug %}" class="btn btn-sm btn-ghost" style="width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;"><i class="bi bi-pencil" style="font-size:.75rem;"></i></a>
+                    <a href="{% url 'event_bookings' ev.slug %}" class="btn btn-sm" style="width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(45,212,191,.1);color:var(--teal);border:1px solid rgba(45,212,191,.2);border-radius:var(--radius-sm);"><i class="bi bi-people" style="font-size:.75rem;"></i></a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:3rem 1rem;">
+          <span class="empty-icon" style="font-size:2.5rem;"><i class="bi bi-calendar-plus"></i></span>
+          <p style="margin-bottom:.5rem;">No events yet.</p>
+          <a href="{% url 'event_create' %}" class="btn btn-grad btn-sm">Create one!</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent bookings -->
+    <div class="col-lg-5 fade-up fade-up-2">
+      <div class="card" style="overflow:hidden;">
+        <div style="padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);">
+          <h6 style="font-family:var(--font-head);font-weight:700;color:var(--text);margin:0;">Recent Bookings</h6>
+        </div>
+
+        {% if recent_bookings %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>User</th><th>Event</th><th>Tickets</th></tr></thead>
+            <tbody>
+              {% for b in recent_bookings %}
+              <tr>
+                <td style="font-size:.83rem;color:var(--text-2);">{{ b.user.username }}</td>
+                <td style="font-size:.8rem;color:var(--text-3);">{{ b.event.title|truncatechars:18 }}</td>
+                <td><span style="background:rgba(124,106,248,.15);color:var(--violet-2);border-radius:6px;padding:.2rem .6rem;font-size:.78rem;font-weight:700;">{{ b.tickets }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div style="padding:2rem;text-align:center;color:var(--text-3);font-size:.85rem;">No bookings yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

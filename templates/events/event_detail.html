@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ event.title }} — EventHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-5">
+
+    <!-- LEFT -->
+    <div class="col-lg-8">
+      <a href="{% url 'event_list' %}" class="back-link fade-up">
+        <i class="bi bi-arrow-left"></i> Back to Events
+      </a>
+
+      <!-- Image -->
+      <div class="detail-hero-image mb-4 fade-up fade-up-1">
+        {% if event.image %}
+          <img src="{{ event.image.url }}" alt="{{ event.title }}">
+          <div class="img-overlay"></div>
+        {% else %}
+          <div style="height:300px;background:linear-gradient(135deg,#1a1f3d,#2a1650);display:flex;align-items:center;justify-content:center;color:var(--violet);font-size:4rem;">
+            <i class="bi bi-calendar-star"></i>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Badges row -->
+      <div class="d-flex gap-2 mb-3 flex-wrap fade-up fade-up-2">
+        {% if event.category %}
+        <span class="badge bg-primary" style="font-size:.78rem;padding:.35rem .85rem;">
+          <i class="bi {{ event.category.icon }} me-1"></i>{{ event.category.name }}
+        </span>
+        {% endif %}
+        <span class="badge bg-{% if event.status == 'published' %}success{% elif event.status == 'cancelled' %}danger{% else %}secondary{% endif %}" style="font-size:.78rem;padding:.35rem .85rem;">
+          {{ event.get_status_display }}
+        </span>
+        {% if not event.is_upcoming %}
+        <span class="badge bg-secondary" style="font-size:.78rem;padding:.35rem .85rem;">Past Event</span>
+        {% endif %}
+      </div>
+
+      <h1 style="font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;color:var(--text);letter-spacing:-.03em;margin-bottom:1.5rem;" class="fade-up fade-up-2">
+        {{ event.title }}
+      </h1>
+
+      <!-- Meta grid -->
+      <div class="row g-3 mb-4 fade-up fade-up-3">
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-3">
+            <div class="icon-box violet"><i class="bi bi-calendar3 fs-5"></i></div>
+            <div>
+              <div style="font-weight:600;color:var(--text);">{{ event.date|date:"l, d F Y" }}</div>
+              <div style="font-size:.82rem;color:var(--text-3);">{{ event.time|time:"g:i A" }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-3">
+            <div class="icon-box teal"><i class="bi bi-geo-alt fs-5"></i></div>
+            <div>
+              <div style="font-weight:600;color:var(--text);">{{ event.location }}</div>
+              <div style="font-size:.82rem;color:var(--text-3);">Venue</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-3">
+            <div class="icon-box amber"><i class="bi bi-person fs-5"></i></div>
+            <div>
+              <div style="font-weight:600;color:var(--text);">{{ event.organizer.get_full_name|default:event.organizer.username }}</div>
+              <div style="font-size:.82rem;color:var(--text-3);">Organizer</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-3">
+            <div class="icon-box blue"><i class="bi bi-ticket fs-5"></i></div>
+            <div>
+              {% if event.available_tickets > 0 %}
+                <div style="font-weight:600;color:var(--green);">{{ event.available_tickets }} / {{ event.capacity }} available</div>
+              {% else %}
+                <div style="font-weight:600;color:var(--rose);">Sold Out</div>
+              {% endif %}
+              <div style="font-size:.82rem;color:var(--text-3);">Ticket availability</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="fade-up fade-up-4">
+        <h4 style="font-family:var(--font-head);font-weight:700;color:var(--text);margin-bottom:1rem;">About This Event</h4>
+        <div style="color:var(--text-2);line-height:1.8;font-size:.93rem;">{{ event.description|linebreaks }}</div>
+      </div>
+
+      <!-- Organizer actions -->
+      {% if user.is_authenticated %}
+        {% if event.organizer == user or user.is_admin_user %}
+        <div class="mt-4 p-4 fade-up fade-up-5" style="background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius);">
+          <h6 style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;color:var(--text-2);">
+            <i class="bi bi-gear me-2" style="color:var(--violet);"></i>Manage Event
+          </h6>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'event_edit' event.slug %}" class="btn btn-ghost btn-sm">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <a href="{% url 'event_bookings' event.slug %}" class="btn btn-ghost btn-sm" style="color:var(--teal);border-color:rgba(45,212,191,.25);background:rgba(45,212,191,.08);">
+              <i class="bi bi-people me-1"></i>Bookings ({{ event.booked_count }})
+            </a>
+            <a href="{% url 'event_delete' event.slug %}" class="btn btn-outline-danger btn-sm">
+              <i class="bi bi-trash me-1"></i>Delete
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      {% endif %}
+
+      <!-- Related Events -->
+      {% if related %}
+      <div class="mt-5 fade-up">
+        <h4 style="font-family:var(--font-head);font-weight:700;margin-bottom:1.5rem;">Related Events</h4>
+        <div class="row g-4">
+          {% for rel in related %}
+          <div class="col-sm-6 col-md-4">
+            <div class="card event-card h-100">
+              {% if rel.image %}
+                <img src="{{ rel.image.url }}" class="event-img" alt="{{ rel.title }}">
+              {% else %}
+                <div class="event-img-placeholder"><i class="bi bi-calendar-star fs-2"></i></div>
+              {% endif %}
+              <div class="card-body">
+                <h6 class="card-title">{{ rel.title }}</h6>
+                <p style="font-size:.78rem;color:var(--text-3);margin-bottom:.75rem;">{{ rel.date|date:"d M Y" }} · {{ rel.location|truncatechars:22 }}</p>
+                <a href="{% url 'event_detail' rel.slug %}" class="btn btn-ghost btn-sm w-100">View Event</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT: Booking Sidebar -->
+    <div class="col-lg-4 fade-up fade-up-2">
+      <div class="booking-sidebar">
+        <div class="booking-sidebar-header">
+          {% if event.is_free %}
+            <div class="price-big free">FREE</div>
+          {% else %}
+            <div class="price-big">₹{{ event.price }}</div>
+            <div style="font-size:.78rem;color:var(--text-3);margin-top:.2rem;">per ticket</div>
+          {% endif %}
+        </div>
+
+        <div class="booking-sidebar-body">
+          <!-- Availability bar -->
+          {% if event.capacity > 0 %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1" style="font-size:.78rem;color:var(--text-3);">
+              <span>Availability</span>
+              <span style="color:var(--text);font-weight:600;">{{ event.available_tickets }}/{{ event.capacity }}</span>
+            </div>
+            <div class="progress">
+              <div class="progress-bar {% if event.available_tickets == 0 %}bg-danger{% elif event.available_tickets < 10 %}bg-warning{% else %}bg-success{% endif %}"
+                   style="width:{% widthratio event.available_tickets event.capacity 100 %}%"></div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Info list -->
+          <ul style="list-style:none;padding:0;margin:0 0 1.4rem;display:flex;flex-direction:column;gap:.75rem;">
+            <li style="display:flex;gap:.75rem;align-items:center;font-size:.85rem;color:var(--text-2);">
+              <div class="icon-box violet" style="width:32px;height:32px;border-radius:8px;font-size:.85rem;flex-shrink:0;"><i class="bi bi-calendar3"></i></div>
+              <div><strong style="color:var(--text);">{{ event.date|date:"M d, Y" }}</strong><br><span style="font-size:.75rem;">{{ event.date|date:"l" }}</span></div>
+            </li>
+            <li style="display:flex;gap:.75rem;align-items:center;font-size:.85rem;color:var(--text-2);">
+              <div class="icon-box teal" style="width:32px;height:32px;border-radius:8px;font-size:.85rem;flex-shrink:0;"><i class="bi bi-clock"></i></div>
+              <div><strong style="color:var(--text);">{{ event.time|time:"g:i A" }}</strong></div>
+            </li>
+            <li style="display:flex;gap:.75rem;align-items:center;font-size:.85rem;color:var(--text-2);">
+              <div class="icon-box amber" style="width:32px;height:32px;border-radius:8px;font-size:.85rem;flex-shrink:0;"><i class="bi bi-geo-alt"></i></div>
+              <div><strong style="color:var(--text);">{{ event.location }}</strong></div>
+            </li>
+          </ul>
+
+          <!-- Booking CTA -->
+          {% if user.is_authenticated %}
+            {% if user_booking %}
+              <div style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);border-radius:var(--radius-sm);padding:.65rem 1rem;text-align:center;font-size:.83rem;color:var(--green);margin-bottom:.75rem;">
+                <i class="bi bi-check-circle-fill me-1"></i>You've booked this event!
+              </div>
+              <a href="{% url 'booking_detail' user_booking.pk %}" class="btn btn-ghost w-100 mb-2">
+                <i class="bi bi-ticket me-2"></i>View My Booking
+              </a>
+              <a href="{% url 'cancel_booking' user_booking.pk %}" class="btn btn-outline-danger w-100 btn-sm">Cancel Booking</a>
+            {% elif event.organizer == user %}
+              <div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:var(--radius-sm);padding:.65rem 1rem;text-align:center;font-size:.83rem;color:#60a5fa;">
+                <i class="bi bi-info-circle me-1"></i>You're the organizer.
+              </div>
+            {% elif event.available_tickets > 0 and event.is_upcoming and event.status == 'published' %}
+              <a href="{% url 'book_event' event.slug %}" class="btn btn-grad w-100" style="padding:.85rem;font-family:var(--font-head);font-size:1rem;">
+                <i class="bi bi-ticket me-2"></i>Book Now
+              </a>
+            {% elif event.available_tickets == 0 %}
+              <button class="btn w-100" style="background:var(--card-2);color:var(--text-3);border:1px solid var(--border);padding:.85rem;border-radius:var(--radius-sm);cursor:not-allowed;" disabled>Sold Out</button>
+            {% elif not event.is_upcoming %}
+              <button class="btn w-100" style="background:var(--card-2);color:var(--text-3);border:1px solid var(--border);padding:.85rem;border-radius:var(--radius-sm);cursor:not-allowed;" disabled>Event Ended</button>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-grad w-100" style="padding:.85rem;font-family:var(--font-head);font-size:1rem;">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Login to Book
+            </a>
+            <p style="text-align:center;font-size:.8rem;color:var(--text-3);margin-top:.75rem;">
+              No account? <a href="{% url 'register' %}" style="color:var(--violet-2);font-weight:600;">Sign up free</a>
+            </p>
+          {% endif %}
+
+          <!-- Share -->
+          <div style="text-align:center;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border);">
+            <p style="font-size:.75rem;color:var(--text-3);margin-bottom:.6rem;">Share this event</p>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="https://wa.me/?text={{ event.title|urlencode }}%20{{ request.build_absolute_uri }}" target="_blank"
+                 style="background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);color:var(--green);width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;transition:all .2s;">
+                <i class="bi bi-whatsapp"></i>
+              </a>
+              <button onclick="navigator.clipboard.writeText(window.location.href);this.innerHTML='<i class=\'bi bi-check-lg\'></i>'"
+                 style="background:rgba(124,106,248,.12);border:1px solid rgba(124,106,248,.2);color:var(--violet-2);width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;">
+                <i class="bi bi-link-45deg"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

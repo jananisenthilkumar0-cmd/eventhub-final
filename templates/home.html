@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}EventHub — Discover Amazing Events{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════ HERO ══════════════════════════ -->
+<section class="hero-section">
+  <div class="hero-grid"></div>
+  <div class="hero-blob-teal"></div>
+
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+
+      <!-- Left -->
+      <div class="col-lg-6 hero-content">
+        <div class="hero-eyebrow fade-up">
+          <span class="live-dot"></span>
+          Live Events &bull; Book Instantly &bull; Zero Hassle
+        </div>
+
+        <h1 class="hero-headline fade-up fade-up-1">
+          Discover &amp;<br>
+          <span class="word-grad">Experience</span><br>
+          <span class="word-teal">Events</span> You Love
+        </h1>
+
+        <p class="hero-sub fade-up fade-up-2">
+          From electrifying concerts to world-class conferences — find, book and attend events that define who you are.
+        </p>
+
+        <div class="hero-search fade-up fade-up-3">
+          <form action="{% url 'event_list' %}" method="get">
+            <div class="hero-search-bar">
+              <input type="text" name="q" placeholder="Search events, venues, categories…" value="{{ request.GET.q }}">
+              <button type="submit"><i class="bi bi-search me-2"></i>Search</button>
+            </div>
+          </form>
+          <p class="hero-sub-text"><i class="bi bi-lightning-charge me-1"></i>{{ total_events }}+ events available right now</p>
+        </div>
+
+        <div class="d-flex gap-3 fade-up fade-up-4 flex-wrap">
+          <a href="{% url 'event_list' %}" class="btn btn-grad btn-lg px-4">
+            <i class="bi bi-compass me-2"></i>Browse All Events
+          </a>
+          {% if not user.is_authenticated %}
+          <a href="{% url 'register' %}" class="btn btn-ghost btn-lg px-4">
+            Join Free <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+          {% endif %}
+        </div>
+
+        <div class="hero-stats fade-up fade-up-5">
+          <div class="hero-stat">
+            <div class="num"><span>{{ total_events }}+</span></div>
+            <div class="label">Live Events</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num"><span>10k+</span></div>
+            <div class="label">Attendees</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num"><span>50+</span></div>
+            <div class="label">Cities</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num"><span>100%</span></div>
+            <div class="label">Secure</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: floating preview cards -->
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+        <div class="hero-visual">
+
+          {% if featured_events %}
+            {% with ev=featured_events.0 %}
+            <div class="float-card main">
+              <div class="float-card-img">
+                {% if ev.image %}<img src="{{ ev.image.url }}" alt="{{ ev.title }}">
+                {% else %}<i class="bi bi-music-note-beamed"></i>{% endif %}
+              </div>
+              <div class="float-card-title">{{ ev.title|truncatechars:30 }}</div>
+              <div class="float-card-date"><i class="bi bi-calendar3"></i> {{ ev.date|date:"M d, Y" }}</div>
+              <span class="float-card-pill">Featured</span>
+            </div>
+            {% endwith %}
+            {% if featured_events|length > 1 %}
+              {% with ev2=featured_events.1 %}
+              <div class="float-card mini">
+                <div class="float-card-title">{{ ev2.title|truncatechars:24 }}</div>
+                <div class="float-card-date"><i class="bi bi-calendar3"></i> {{ ev2.date|date:"M d" }}</div>
+                <span class="float-card-pill">Upcoming</span>
+              </div>
+              {% endwith %}
+            {% endif %}
+          {% else %}
+            <div class="float-card main">
+              <div class="float-card-img"><i class="bi bi-music-note-beamed"></i></div>
+              <div class="float-card-title">Summer Music Festival</div>
+              <div class="float-card-date"><i class="bi bi-calendar3"></i> Aug 12, 2025</div>
+              <span class="float-card-pill">Featured</span>
+            </div>
+            <div class="float-card mini">
+              <div class="float-card-title">Tech Summit 2025</div>
+              <div class="float-card-date"><i class="bi bi-calendar3"></i> Sep 4</div>
+              <span class="float-card-pill">Upcoming</span>
+            </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ STATS BAND ════════════════════ -->
+<div class="stats-band">
+  <div class="container">
+    <div class="row g-0 text-center">
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="big">{{ total_events }}+</div><div class="small-label">Events Listed</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="big">10K+</div><div class="small-label">Bookings Made</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="big">50+</div><div class="small-label">Cities Covered</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-item"><div class="big">100%</div><div class="small-label">Secure Payments</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ CATEGORIES ════════════════════ -->
+{% if categories %}
+<section class="py-5 mt-2">
+  <div class="container">
+    <div class="text-center mb-4 fade-up">
+      <div class="section-eyebrow justify-content-center">Browse by Type</div>
+      <h2 class="section-title">What Are You Into?</h2>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% for cat in categories %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-2 fade-up" style="animation-delay:{{ forloop.counter0 }}00ms;">
+        <a href="{% url 'event_list' %}?category={{ cat.id }}" class="category-chip h-100">
+          <div class="chip-icon"><i class="bi {{ cat.icon }}"></i></div>
+          <div class="chip-name">{{ cat.name }}</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══════════════════════ FEATURED EVENTS ══════════════ -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4 fade-up">
+      <div>
+        <div class="section-eyebrow"><i class="bi bi-lightning-charge-fill me-1"></i>Hand-picked</div>
+        <h2 class="section-title">Featured Events</h2>
+      </div>
+      <a href="{% url 'event_list' %}" class="btn btn-ghost">
+        View All <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    {% if featured_events %}
+    <div class="row g-4">
+      {% for event in featured_events %}
+      <div class="col-sm-6 col-lg-4 fade-up" style="animation-delay:{{ forloop.counter0 }}00ms;">
+        <div class="card event-card h-100 position-relative">
+          <div class="position-relative overflow-hidden">
+            {% if event.image %}
+              <img src="{{ event.image.url }}" class="event-img" alt="{{ event.title }}">
+            {% else %}
+              <div class="event-img-placeholder"><i class="bi bi-calendar-star fs-1"></i></div>
+            {% endif %}
+            {% if event.category %}<span class="card-cat-badge"><i class="bi {{ event.category.icon }} me-1"></i>{{ event.category.name }}</span>{% endif %}
+            {% if event.available_tickets == 0 %}<div class="sold-out-ribbon">SOLD OUT</div>{% endif %}
+          </div>
+
+          <div class="card-body d-flex flex-column">
+            <div class="event-meta-row mb-2">
+              <span><i class="bi bi-calendar3"></i> {{ event.date|date:"M d, Y" }}</span>
+              <span><i class="bi bi-clock"></i> {{ event.time|time:"g:i A" }}</span>
+            </div>
+            <span><i class="bi bi-geo-alt me-1" style="color:var(--violet);font-size:.8rem;"></i>
+              <small style="color:var(--text-3);">{{ event.location|truncatechars:35 }}</small>
+            </span>
+
+            <h5 class="card-title mt-2">{{ event.title }}</h5>
+            <p class="card-text flex-grow-1">{{ event.description|truncatewords:16 }}</p>
+
+            <div class="d-flex align-items-center justify-content-between mt-auto pt-3" style="border-top:1px solid var(--border);">
+              <span class="card-price {% if event.is_free %}free{% endif %}">
+                {% if event.is_free %}Free{% else %}₹{{ event.price }}{% endif %}
+              </span>
+              <div class="d-flex align-items-center gap-2">
+                {% if event.available_tickets > 0 %}
+                  <span class="avail-badge {% if event.available_tickets < 10 %}low{% else %}ok{% endif %}">
+                    <i class="bi bi-ticket"></i> {{ event.available_tickets }} left
+                  </span>
+                {% else %}
+                  <span class="avail-badge sold"><i class="bi bi-x-circle"></i> Sold Out</span>
+                {% endif %}
+                <a href="{% url 'event_detail' event.slug %}" class="btn btn-grad btn-sm px-3">
+                  Book <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon"><i class="bi bi-calendar-x"></i></span>
+      <h5>No Events Yet</h5>
+      <p>Check back soon — something amazing is being planned.</p>
+      {% if user.is_authenticated and user.is_organizer or user.is_authenticated and user.is_admin_user %}
+      <a href="{% url 'event_create' %}" class="btn btn-grad mt-3">Create First Event</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- CTA if not logged in -->
+    {% if not user.is_authenticated %}
+    <div class="cta-banner fade-up">
+      <h2 style="font-family:var(--font-head);font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;color:#fff;margin-bottom:1rem;">
+        Ready to make memories?
+      </h2>
+      <p style="color:var(--text-2);max-width:440px;margin:0 auto 2rem;font-size:.95rem;">
+        Create your free account and start booking events in seconds.
+      </p>
+      <a href="{% url 'register' %}" class="btn btn-grad btn-lg px-5">
+        <i class="bi bi-person-plus me-2"></i>Join Free Today
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
